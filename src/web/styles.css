@@ -1,0 +1,82 @@
+@import 'tailwindcss';
+/* The fonts of the center's own website, kept with the app so no other site is asked for them. */
+@import '@fontsource-variable/inter';
+@import '@fontsource/poppins/600.css';
+@import '@fontsource/poppins/700.css';
+
+/* A phone is narrower than 768px. Paper is too, but prints the desktop layout. */
+@custom-variant max-md {
+  @media screen and (width < 48rem) {
+    @slot;
+  }
+}
+@custom-variant md {
+  @media print, (width >= 48rem) {
+    @slot;
+  }
+}
+
+@theme {
+  /* The colours of orlandocenter.org: its green, deep enough for white text, its forest green and its bronze. */
+  --color-primary: #007d3c;
+  --color-primary-dark: #1a452f;
+  --color-accent: #b77a3e;
+  --color-ink: #1f262e;
+  --color-muted: #5b6470;
+  --color-faint: #6b7480;
+  --color-line: #d9dce0;
+  --color-tint: #e8f4ed;
+  --color-tint-line: #a3d4b6;
+  --color-row: #f6fbf8;
+  --color-canvas: #f2f5f9;
+  --color-hover: #eef3f0;
+  --color-ok: #0db88f;
+  --color-warn: #ee8112;
+  --color-warn-tint: #fff5e9;
+  /* The accent, deep enough to carry white text. */
+  --color-accent-fill: #8c5a2b;
+  --color-danger: #d0121a;
+  --color-danger-tint: #fff0f0;
+  /* Lines and fills keep the colours above; as text they are a little darker, so they can be read on pale backgrounds. */
+  --text-color-primary: #007a3b;
+  --text-color-accent: #8c5a2b;
+  --text-color-faint: #656e79;
+  --font-sans: 'Inter Variable', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Poppins', 'Inter Variable', system-ui, sans-serif;
+
+  --color-c-blue: #2162e9;
+  --color-c-teal: #0a787c;
+  --color-c-green: #157c4d;
+  --color-c-yellow: #8b6700;
+  --color-c-orange: #b05100;
+  --color-c-red: #c8242b;
+  --color-c-pink: #bd2d74;
+  --color-c-purple: #7442c8;
+  --color-c-grey: #566070;
+
+  /* Solid pale versions, so tiles look the same on any row. */
+  --color-t-blue: color-mix(in srgb, var(--color-c-blue) 10%, white);
+  --color-t-teal: color-mix(in srgb, var(--color-c-teal) 10%, white);
+  --color-t-green: color-mix(in srgb, var(--color-c-green) 10%, white);
+  --color-t-yellow: color-mix(in srgb, var(--color-c-yellow) 10%, white);
+  --color-t-orange: color-mix(in srgb, var(--color-c-orange) 10%, white);
+  --color-t-red: color-mix(in srgb, var(--color-c-red) 10%, white);
+  --color-t-pink: color-mix(in srgb, var(--color-c-pink) 10%, white);
+  --color-t-purple: color-mix(in srgb, var(--color-c-purple) 10%, white);
+  --color-t-grey: color-mix(in srgb, var(--color-c-grey) 10%, white);
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body { color: var(--color-ink); font-size: 14px; line-height: 20px; background: white; }
+  button:not(:disabled), [role='menuitem'], [role='option'] { cursor: pointer; }
+  @media screen and (width < 48rem) {
+    /* Leaves out the part that the browser's own bars cover. */
+    html, body, #root { height: 100dvh; }
+    body { -webkit-text-size-adjust: 100%; overscroll-behavior-y: none; }
+    /* Anything smaller makes an iPhone zoom in on the field. */
+    input, textarea, select { font-size: 16px; }
+  }
+  :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  h1, h2 { font-family: var(--font-heading); }
+}

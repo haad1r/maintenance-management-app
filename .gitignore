@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.data/
+.env
+.env.*
+!.env.example
+backups/
+*.hicbackup
+*.lock
+coverage/
+playwright-report/
+test-results/
+.superpowers/

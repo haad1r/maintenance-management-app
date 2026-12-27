@@ -1,0 +1,1 @@
+ALTER TABLE "workorders" ADD COLUMN "plan_by_usage" boolean DEFAULT false NOT NULL;
