@@ -1,7 +1,8 @@
-import { screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { expect, test, vi } from 'vitest';
-import { Button, Select } from '../../src/web/ui/controls';
+import { Button, Input, Select } from '../../src/web/ui/controls';
 import { Dialog, Menu } from '../../src/web/ui/overlays';
 import { Avatar } from '../../src/web/ui/display';
 import { renderRoutes } from '../helpers/web';
@@ -86,4 +87,16 @@ test('a dialog opened from a menu returns focus to the menu button', async () =>
 test('an avatar without a picture shows initials', () => {
   show(<Avatar name="ada b. lovelace" src={null} />);
   expect(screen.getByText('AL')).toBeInTheDocument();
+});
+
+test('a password can be shown while it is typed, and hidden again', async () => {
+  const user = userEvent.setup();
+  render(<Input label="Password" type="password" value="secret word" onChange={() => {}} />);
+  const box = screen.getByLabelText('Password');
+  expect(box).toHaveAttribute('type', 'password');
+  await user.click(screen.getByRole('button', { name: 'Show password' }));
+  expect(box).toHaveAttribute('type', 'text');
+  expect(screen.getByRole('button', { name: 'Hide password' })).toHaveAttribute('aria-pressed', 'true');
+  await user.click(screen.getByRole('button', { name: 'Hide password' }));
+  expect(box).toHaveAttribute('type', 'password');
 });

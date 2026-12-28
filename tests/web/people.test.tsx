@@ -125,3 +125,20 @@ test('someone brought over without a password is sent a sign-in email, one or al
   expect(await screen.findByText('Sign-in emails sent to 3 people')).toBeInTheDocument();
   expect(calls.filter((c) => c.path === '/people/sign-in-emails').at(-1)?.body).toEqual({});
 });
+
+test('while emails are failing, a bar says why on every page, and sending says the emails are not out yet', async () => {
+  const problem = { error: 'The email account refused the sign-in. Check SMTP_USER and SMTP_PASSWORD.', count: 2 };
+  serve({
+    'GET /people': { items: [person('p2', 'Sam Brought', { signedUp: false })], total: 1 },
+    'POST /people/sign-in-emails': { sent: 1 },
+    'GET /emails/problem': { problem },
+  });
+  const { user } = renderRoutes(routes, '/users');
+  const bar = await screen.findByRole('alert', { name: '' });
+  expect(bar).toHaveTextContent('Emails are not being sent. 2 are waiting. The email account refused the sign-in.');
+  expect(within(bar).getByRole('link', { name: 'Open Email Log' })).toHaveAttribute('href', '/settings/emails');
+  await user.click(screen.getByRole('button', { name: 'Send Sign-in Emails' }));
+  await user.click(within(await screen.findByRole('dialog', { name: 'Send sign-in emails?' })).getByRole('button', { name: 'Send' }));
+  expect(await screen.findByText(/^Not sent yet: emails are failing\. The email account refused the sign-in/)).toBeInTheDocument();
+  expect(screen.queryByText('Sign-in emails sent to 1 person')).toBeNull();
+});

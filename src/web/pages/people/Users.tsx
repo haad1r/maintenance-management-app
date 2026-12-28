@@ -22,6 +22,7 @@ import { Dialog, Menu, type MenuItem } from '../../ui/overlays';
 import { RecordPicker } from '../../ui/pickers/RecordPicker';
 import { idsOf, listUrl, type PickItem, teamSource } from '../../ui/pickers/sources';
 import { useToast } from '../../ui/toast';
+import { useEmailsQueued } from '../../shell/EmailProblemBar';
 import { Frame, usePaths } from './Frame';
 
 const kindAt = (path: string): Kind => ({ entity: 'membership', name: 'User', path, resource: 'people' });
@@ -113,14 +114,14 @@ function InviteDialog({ onClose }: { onClose(): void }) {
 
 /** For people brought over from a file, who have not chosen a password yet. */
 function SignInEmailsDialog({ onClose }: { onClose(): void }) {
-  const toast = useToast();
+  const queued = useEmailsQueued();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const send = async () => {
     setPending(true);
     try {
       const { sent } = await api<{ sent: number }>('/people/sign-in-emails', { method: 'POST', body: {} });
-      toast(sent ? `Sign-in emails sent to ${sent} ${sent === 1 ? 'person' : 'people'}` : 'Everyone here has already chosen a password.');
+      await queued(sent ? `Sign-in emails sent to ${sent} ${sent === 1 ? 'person' : 'people'}` : 'Everyone here has already chosen a password.');
       onClose();
     } catch (err) {
       setError(messageOf(err));
@@ -160,11 +161,13 @@ export function Users() {
   const people = useQuery({ queryKey: ['people', 'table', query], queryFn: () => api<Page<Person>>(listUrl('/people', query)), placeholderData: keepPreviousData });
   const invites = useQuery({ queryKey: ['invites'], queryFn: () => api<Page<Invite>>('/people/invites'), enabled: canManage });
 
-  const act = async (action: () => Promise<unknown>, done: string) => {
+  const queued = useEmailsQueued();
+  const act = async (action: () => Promise<unknown>, done: string, emails = false) => {
     try {
       await action();
       refresh(client, 'invite');
-      toast(done);
+      if (emails) await queued(done);
+      else toast(done);
     } catch (err) {
       toast(messageOf(err), 'error');
     }
@@ -190,7 +193,7 @@ export function Users() {
       { label: 'View Profile', onSelect: () => void navigate(keep(`${path}/${person.id}`)) },
       ...(canManage ? [
         { label: 'Edit', onSelect: () => void navigate(keep(`${path}/${person.id}/edit`)) },
-        ...(person.active && person.signedUp === false ? [{ label: 'Send Sign-in Email', onSelect: () => void act(() => api('/people/sign-in-emails', { method: 'POST', body: { ids: [person.id] } }), `Sign-in email sent to ${person.name}`) }] : []),
+        ...(person.active && person.signedUp === false ? [{ label: 'Send Sign-in Email', onSelect: () => void act(() => api('/people/sign-in-emails', { method: 'POST', body: { ids: [person.id] } }), `Sign-in email sent to ${person.name}`, true) }] : []),
         person.active ? { label: 'Deactivate', danger: true, onSelect: () => setChanging(person) } : { label: 'Reactivate', onSelect: () => setChanging(person) },
       ] : []),
     ];

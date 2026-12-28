@@ -119,7 +119,7 @@ test('a team is made, and someone deactivated can no longer sign in', async ({ p
   await expect(row).toHaveCount(0);
   await drew.page.goto('/workorders');
   await drew.page.getByLabel('Email').fill('drew.day@example.com');
-  await drew.page.getByLabel('Password').fill('correct horse battery');
+  await drew.page.getByLabel('Password', { exact: true }).fill('correct horse battery');
   await drew.page.getByRole('button', { name: 'Sign In' }).click();
   await expect(drew.page.getByRole('alert')).toContainText('Your access has been turned off');
   await drew.page.goto('/workorders');

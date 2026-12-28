@@ -90,7 +90,7 @@ function Password() {
     <Card title="Password">
       <form noValidate onSubmit={(e) => void save(e)} className="flex flex-col gap-4">
         <Input label="Current password" type="password" autoComplete="current-password" value={currentPassword} onChange={setCurrent} error={errors.current} />
-        <Input label="New password" type="password" autoComplete="new-password" hint="Use at least 10 characters." value={newPassword} onChange={setNew} error={errors.new} />
+        <Input label="New password" type="password" autoComplete="new-password" hint="Use at least 8 characters." value={newPassword} onChange={setNew} error={errors.new} />
         {errors.form && <p role="alert" className="text-danger">{errors.form}</p>}
         <div><Button type="submit" pending={pending}>Change Password</Button></div>
       </form>

@@ -1,7 +1,7 @@
-import { Share, Smartphone } from 'lucide-react';
+import { Share, Smartphone, X } from 'lucide-react';
 import { useState } from 'react';
 import { useInstall } from '../install';
-import { Button } from '../ui/controls';
+import { Button, IconButton } from '../ui/controls';
 
 const LATER = 'hic-install-later';
 const saidLater = () => {
@@ -25,8 +25,23 @@ export function InstallOffer({ always = false }: { always?: boolean }) {
     }
     setLater(true);
   };
+  // Over every page it is one short line, so it takes little of a small screen. More says it in full.
+  if (!always) {
+    return (
+      <section aria-labelledby="install-title" className="flex shrink-0 items-center gap-2 border-b border-line bg-tint py-1 pr-1 pl-3 text-[13px] leading-tight print:hidden">
+        <Smartphone size={16} className="shrink-0 text-primary" aria-hidden />
+        <p className="min-w-0 flex-1">
+          <span id="install-title" className="font-semibold">Add to Home Screen</span>
+          {way === 'apple' && <>: tap Share <Share size={12} className="inline align-[-1px]" aria-label="(the square with an arrow)" />, then Add to Home Screen.</>}
+          {way === 'button' && <span className="text-muted"> for a full-screen app.</span>}
+        </p>
+        {way === 'button' && <Button size="sm" onClick={() => void install()}>Install</Button>}
+        <IconButton label="Not now" onClick={notNow}><X size={16} aria-hidden /></IconButton>
+      </section>
+    );
+  }
   return (
-    <section aria-labelledby="install-title" className={always ? 'rounded border border-line bg-white p-4' : 'shrink-0 border-b border-line bg-tint px-3 py-2.5 print:hidden'}>
+    <section aria-labelledby="install-title" className="rounded border border-line bg-white p-4">
       <div className="flex items-start gap-3">
         <Smartphone size={20} className="mt-0.5 shrink-0 text-primary" aria-hidden />
         <div className="min-w-0 flex-1">
@@ -41,7 +56,6 @@ export function InstallOffer({ always = false }: { always?: boolean }) {
           {way === 'menu' && <p className="text-[14px]">In your browser’s menu, choose Install app or Add to Home screen. On an iPhone, open this page in Safari and use Share.</p>}
           <div className="mt-2 flex gap-2 empty:hidden">
             {way === 'button' && <Button size="sm" onClick={() => void install()}>Install</Button>}
-            {!always && <Button size="sm" variant="text" onClick={notNow}>Not now</Button>}
           </div>
         </div>
       </div>

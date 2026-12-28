@@ -1,5 +1,5 @@
-import { and, count, desc, eq, inArray } from 'drizzle-orm';
-import type { EmailLogEntry } from '../../../shared/contracts/people';
+import { and, count, desc, eq, gt, inArray, ne, or } from 'drizzle-orm';
+import type { EmailLogEntry, EmailProblem } from '../../../shared/contracts/people';
 import type { Page } from '../../../shared/filters';
 import type { Ctx } from '../../core/context';
 import { AppError } from '../../core/errors';
@@ -33,3 +33,23 @@ export async function sendEmailAgain(ctx: Ctx, id: number): Promise<void> {
     .returning({ id: emailOutbox.id });
   if (!row) throw notFound();
 }
+
+/**
+ * Whether emails are failing right now: the last one that was tried did not go out.
+ * Emails not tried yet, and those held back on purpose, say nothing either way.
+ */
+export async function emailProblem(ctx: Ctx): Promise<EmailProblem | null> {
+  requirePermission(ctx, 'org.manage');
+  const mine = eq(emailOutbox.organizationId, ctx.orgId);
+  const tried = or(eq(emailOutbox.status, 'sent'), eq(emailOutbox.status, 'failed'), and(eq(emailOutbox.status, 'waiting'), gt(emailOutbox.attempts, 0)));
+  const [last] = await ctx.db.select().from(emailOutbox).where(and(mine, tried)).orderBy(desc(emailOutbox.id)).limit(1);
+  if (!last || last.status === 'sent' || !last.error) return null;
+  const [stuck] = await ctx.db
+    .select({ total: count() })
+    .from(emailOutbox)
+    .where(and(mine, inArray(emailOutbox.status, ['waiting', 'failed']), ne(emailOutbox.error, ''), gt(emailOutbox.id, (await lastSent(ctx)) ?? 0)));
+  return { error: last.error, count: stuck!.total };
+}
+
+const lastSent = async (ctx: Ctx) =>
+  (await ctx.db.select({ id: emailOutbox.id }).from(emailOutbox).where(and(eq(emailOutbox.organizationId, ctx.orgId), eq(emailOutbox.status, 'sent'))).orderBy(desc(emailOutbox.id)).limit(1))[0]?.id;

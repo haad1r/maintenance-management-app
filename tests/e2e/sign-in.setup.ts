@@ -7,7 +7,7 @@ test('the first Administrator chooses a password and signs in', async ({ page })
   await page.locator('button[type=submit]').click();
   if (await page.getByLabel('Email').waitFor({ timeout: 5_000 }).then(() => true, () => false)) {
     await page.getByLabel('Email').fill('sam@example.com');
-    await page.getByLabel('Password').fill('correct horse battery');
+    await page.getByLabel('Password', { exact: true }).fill('correct horse battery');
     await page.getByRole('button', { name: 'Sign In' }).click();
   }
   await expect(page.getByRole('navigation').first()).toBeVisible();

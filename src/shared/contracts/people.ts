@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { cents } from './common';
 
 const email = z.string().trim().toLowerCase().pipe(z.email('Enter a valid email address.'));
-export const passwordRule = z.string().min(10, 'Use at least 10 characters.').max(128);
+export const passwordRule = z.string().min(8, 'Use at least 8 characters.').max(128);
 export const personName = z.string().trim().min(1, 'Enter a name.').max(100);
 
 export const createInvites = z.object({
@@ -71,6 +71,12 @@ export interface Person extends PersonRef {
   signedUp: boolean;
   version: number;
 }
+/** Emails are not going out. `count` is how many are stuck since the last one that went out. */
+export interface EmailProblem {
+  error: string;
+  count: number;
+}
+
 export interface EmailLogEntry {
   id: string;
   to: string;

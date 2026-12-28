@@ -12,6 +12,7 @@ import { SessionKeeper } from './SessionKeeper';
 import { Logo } from './Logo';
 import { Notifications } from './Notifications';
 import { navFor } from './nav';
+import { EmailProblemBar } from './EmailProblemBar';
 import { InstallOffer } from './InstallOffer';
 import { BottomBar, TopBar } from './Phone';
 import { UnreadBadge } from './UnreadBadge';
@@ -46,9 +47,9 @@ function Sidebar() {
   const [folded, setFolded] = useRemembered<string[]>('sidebar-folded', []);
   return (
     <aside className={cx('flex h-full shrink-0 flex-col border-r border-line bg-white print:hidden', collapsed ? 'w-14' : 'w-[250px]')}>
-      <div className={cx('flex items-center gap-2 border-b border-line', collapsed ? 'flex-col py-2' : 'h-12 px-2')}>
+      <div className={cx('flex items-center gap-2 border-b border-line', collapsed ? 'flex-col py-2' : 'min-h-12 px-2 py-1.5')}>
         <Logo name={me.organization.name} src={me.organization.logoUrl} />
-        {!collapsed && <span className="truncate font-semibold" title={me.organization.name}>{me.organization.name}</span>}
+        {!collapsed && <span className="line-clamp-2 min-w-0 text-sm leading-tight font-semibold wrap-break-word" title={me.organization.name}>{me.organization.name}</span>}
         <Notifications className={collapsed ? '' : 'ml-auto'} />
         <IconButton label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={() => setCollapsed(!collapsed)}>
           {collapsed ? <PanelLeftOpen size={16} aria-hidden /> : <PanelLeftClose size={16} aria-hidden />}
@@ -103,6 +104,7 @@ function SignedIn() {
   useLiveUpdates();
   useNoticeLinks();
   const phone = usePhone();
+  const { pathname } = useLocation();
   const { organization } = useMe();
   useBrand(organization.colour);
   useIdleWatch(organization.idleMinutes);
@@ -110,8 +112,11 @@ function SignedIn() {
     <div className="flex h-full min-w-[1024px] max-md:min-w-0 max-md:flex-col print:block print:h-auto print:min-w-0">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">Skip to content</a>
       {phone ? <TopBar /> : <Sidebar />}
-      {phone && <InstallOffer />}
-      <main id="main" tabIndex={-1} className="min-h-0 min-w-0 flex-1 overflow-hidden outline-none print:overflow-visible"><Outlet /></main>
+      {phone && !pathname.startsWith('/more') && <InstallOffer />}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col print:block">
+        <EmailProblemBar />
+        <main id="main" tabIndex={-1} className="min-h-0 min-w-0 flex-1 overflow-hidden outline-none print:overflow-visible"><Outlet /></main>
+      </div>
       {phone && <BottomBar />}
       <SessionKeeper />
     </div>

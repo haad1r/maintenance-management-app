@@ -81,7 +81,7 @@ export function SetPassword() {
         else void onSubmit(e);
       }}>
         {mismatch ? <p role="alert" className="rounded bg-danger-tint px-3 py-2 text-danger">The two passwords do not match.</p> : alert}
-        <Input label="New password" type="password" autoComplete="new-password" hint="Use at least 10 characters." value={password} onChange={setPassword} />
+        <Input label="New password" type="password" autoComplete="new-password" hint="Use at least 8 characters." value={password} onChange={setPassword} />
         <Input label="Repeat password" type="password" autoComplete="new-password" value={repeat} onChange={setRepeat} />
         <Button type="submit" pending={pending}>Save Password</Button>
       </form>
@@ -122,7 +122,7 @@ export function AcceptInvite() {
         {!hasAccount && (
           <>
             <Input label="Your name" autoComplete="name" value={name} onChange={setName} />
-            <Input label="Choose a password" type="password" autoComplete="new-password" hint="Use at least 10 characters." value={password} onChange={setPassword} />
+            <Input label="Choose a password" type="password" autoComplete="new-password" hint="Use at least 8 characters." value={password} onChange={setPassword} />
           </>
         )}
         <Button type="submit" pending={pending}>Join</Button>

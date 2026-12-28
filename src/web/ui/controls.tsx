@@ -1,6 +1,6 @@
-import { Check, ChevronDown, LoaderCircle } from 'lucide-react';
+import { Check, ChevronDown, Eye, EyeOff, LoaderCircle } from 'lucide-react';
 import { Checkbox as RCheckbox, RadioGroup as RRadio, Select as RSelect, Switch } from 'radix-ui';
-import { type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes, useId, useRef } from 'react';
+import { type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes, useId, useRef, useState } from 'react';
 import { cx } from './cx';
 
 type Variant = 'primary' | 'outline' | 'text' | 'danger' | 'danger-text';
@@ -85,12 +85,23 @@ const described = (id: string, p: FieldProps) => ({
 type InputProps = FieldProps & Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value' | 'required'> & { value: string; onChange(v: string): void };
 export function Input({ label, error, hint, required, hideLabel, value, onChange, className, ...rest }: InputProps) {
   const id = useId();
+  const [shown, setShown] = useState(false);
   const field = { label, error, hint, required, ...(hideLabel ? { hideLabel } : {}) };
-  return (
-    <Field {...field} id={id}>
-      <input {...rest} {...described(id, field)} value={value} onChange={(e) => onChange(e.target.value)} className={cx(box, 'h-10', className)} />
-    </Field>
-  );
+  const input = (extra?: string, type = rest.type) => <input {...rest} type={type} {...described(id, field)} value={value} onChange={(e) => onChange(e.target.value)} className={cx(box, 'h-10', extra, className)} />;
+  // A password can be shown while it is typed, to check it.
+  if (rest.type === 'password') {
+    return (
+      <Field {...field} id={id}>
+        <div className="relative">
+          {input('pr-11', shown ? 'text' : 'password')}
+          <button type="button" aria-label={shown ? 'Hide password' : 'Show password'} aria-pressed={shown} aria-controls={id} onClick={() => setShown(!shown)} className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r text-muted hover:text-ink">
+            {shown ? <EyeOff size={17} aria-hidden /> : <Eye size={17} aria-hidden />}
+          </button>
+        </div>
+      </Field>
+    );
+  }
+  return <Field {...field} id={id}>{input()}</Field>;
 }
 
 type TextAreaProps = FieldProps & Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'onChange' | 'value' | 'required'> & { value: string; onChange(v: string): void };

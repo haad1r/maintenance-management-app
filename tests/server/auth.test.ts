@@ -79,11 +79,12 @@ test('a reset link works once and refuses short passwords', async () => {
   await new Client(t.app).post('/api/auth/request-password-reset', { email: p.email });
   const token = tokenIn((await outbox(p.email))[0]!.text);
   const anon = new Client(t.app);
-  const short = await anon.post('/api/auth/reset-password', { token, newPassword: 'short123' });
+  const short = await anon.post('/api/auth/reset-password', { token, newPassword: 'seven77' });
   expect(short.status).toBe(422);
-  expect((await anon.post('/api/auth/reset-password', { token, newPassword: 'a brand new password' })).status).toBe(200);
+  // Eight characters are enough.
+  expect((await anon.post('/api/auth/reset-password', { token, newPassword: 'eight888' })).status).toBe(200);
   expect((await anon.post('/api/auth/reset-password', { token, newPassword: 'another new password' })).status).toBe(422);
-  expect((await anon.signIn(p.email, 'a brand new password')).status).toBe(200);
+  expect((await anon.signIn(p.email, 'eight888')).status).toBe(200);
   expect((await p.get('/me')).status).toBe(401);
 });
 
